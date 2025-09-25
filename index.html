@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz de Calorias</title>
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: #FF6EB4;
+      }
+
+      strong {
+        font-weight: bold !important;
+        font-weight: 900 !important;
+      }
+
+      .card {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        height: 450px;
+        width: 550px;
+        background-color: rgb(255, 255, 255);
+        border-radius: 8px;
+        box-shadow: 2px 2px 5px 1px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card > .question p {
+        font-size: 20px;
+        font-family: sans-serif;
+        font-weight: 300;
+        text-align: center;
+      }
+
+      .card > .question img {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding-left: 30px;
+        height: 200px;
+        width: 250px;
+      }
+
+      .buttons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .btn-yes, .btn-no {
+        height: 48px;
+        width: 180px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .btn-yes {
+        background-color: #9AFF9A;
+      }
+
+      .btn-no {
+        background-color: #FF4040;
+        color: #fff;
+      }
+
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      .answer {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        height: 200px;
+        width: 100%;
+        text-align: center;
+        flex-direction: column;
+      }
+
+      .answer > p {
+        font-size: 30px;
+        font-family: sans-serif;
+        font-weight: bold;
+        color: #FF6EB4;
+        text-shadow: 1px 1px #000;
+        margin: 0 0 8px 0;
+      }
+
+      .answer img {
+        display: block;
+        margin: 24px auto 0 auto;
+        max-width: 120px;
+        max-height: 120px;
+        border-radius: 8px;
+      }
+
+      .quiz-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .correct {
+        background: #28a745 !important;
+      }
+
+      .incorrect {
+        background: #dc3545 !important;
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .food-image {
+        width: 120px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 10px auto;
+        display: block;
+      }
+
+      .intro-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 10px auto;
+        display: block;
+      }
+
+      .error-image {
+        width: 200px;
+        height: 280px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 10px auto;
+        display: block;
+      }
+
+      #score {
+        font-size: 16px;
+      }
+
+      @media (max-width: 600px) {
+        .card {
+          width: 95vw;
+          height: auto;
+          min-height: 400px;
+          padding: 20px 10px;
+          margin: 10px;
+        }
+
+        .card > .question p {
+          font-size: 18px;
+          padding: 0 15px;
+        }
+
+        .buttons {
+          flex-direction: column;
+          gap: 10px;
+          width: 100%;
+        }
+
+        .btn-yes, .btn-no {
+          width: 80%;
+          max-width: 250px;
+          height: 45px;
+          font-size: 14px;
+        }
+
+        .quiz-btn {
+          width: 80%;
+          max-width: 200px;
+          padding: 8px 15px;
+          font-size: 14px;
+        }
+
+        .food-image {
+          width: 100px;
+          height: 70px;
+        }
+
+        .intro-image {
+          width: 70px;
+          height: 70px;
+        }
+
+        .error-image {
+          width: 150px;
+          height: 200px;
+        }
+
+        .answer {
+          height: auto;
+          min-height: 200px;
+          padding: 20px 10px;
+        }
+
+        .answer > p {
+          font-size: 20px;
+          padding: 0 10px;
+        }
+
+        #score {
+          font-size: 14px;
+          padding: 0 15px;
+        }
+
+        h2 {
+          font-size: 22px;
+          margin-bottom: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card">
+      <!-- Tela Inicial -->
+      <div class="question" id="intro">
+        <h2><strong>Quiz do seu lov</strong></h2>
+        <img src="iprimeiro--card.jpeg" alt="Imagem do quiz" class="intro-image">
+        <p>Tenho três perguntas e caso você acerte as três você terá uma escolha a fazer, quer jogar?</p>
+        <div class="buttons">
+          <button class="btn-yes" onclick="startQuiz()">Sim!</button>
+          <button class="btn-no" onclick="declineQuiz()">Não</button>
+        </div>
+      </div>
+
+      <!-- Mensagem de Recusa -->
+      <div class="question" id="decline" style="display: none;">
+        <h2><strong>Quiz do seu lov</strong></h2>
+        <p>Infelizmente mesmo não querendo você vai ter que jogar</p>
+        <div class="buttons">
+          <button class="btn-yes" onclick="forceStartQuiz()">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Pergunta 1 -->
+      <div class="question" id="question1" style="display: none;">
+        <p><strong>Pergunta 1:</strong><br>Quantas calorias tem uma fatia de torta de morango com ninho?</p>
+        <img src="torta de morango com ninho.jpg" alt="Torta de morango com ninho" class="food-image">
+        <div class="buttons">
+          <button class="quiz-btn" onclick="checkAnswer(1, 350, this)">350 kcal</button>
+          <button class="quiz-btn" onclick="checkAnswer(1, 280, this)">280 kcal</button>
+          <button class="quiz-btn" onclick="checkAnswer(1, 420, this)">420 kcal</button>
+        </div>
+      </div>
+
+      <!-- Pergunta 2 -->
+      <div class="question" id="question2" style="display: none;">
+        <p><strong>Pergunta 2:</strong><br>Quantas calorias tem um pão com ovo e ricota?</p>
+        <img src="pão com ovo e ricota.jpg" alt="Pão com ovo e ricota" class="food-image">
+        <div class="buttons">
+          <button class="quiz-btn" onclick="checkAnswer(2, 220, this)">220 kcal</button>
+          <button class="quiz-btn" onclick="checkAnswer(2, 280, this)">280 kcal</button>
+          <button class="quiz-btn" onclick="checkAnswer(2, 340, this)">340 kcal</button>
+        </div>
+      </div>
+
+      <!-- Pergunta 3 -->
+      <div class="question" id="question3" style="display: none;">
+        <p><strong>Pergunta 3:</strong><br>Quantas calorias tem feijão preto com salada, batata assada e frango?</p>
+        <img src="feijão.jpg" alt="Feijão preto com salada, batata assada e frango" class="food-image">
+        <div class="buttons">
+          <button class="quiz-btn" onclick="checkAnswer(3, 480, this)">480 kcal</button>
+          <button class="quiz-btn" onclick="checkAnswer(3, 550, this)">550 kcal</button>
+          <button class="quiz-btn" onclick="checkAnswer(3, 620, this)">620 kcal</button>
+        </div>
+      </div>
+
+      <!-- Resultado Final -->
+      <div class="answer" id="result" style="display: none;">
+        <p id="score"></p>
+        <p id="extra-message" style="display: none; font-size: 18px; margin: 10px 0;">lov retiro o que eu disse! você é muito inteligente!!!!!</p>
+        <img id="error-image" src="card-error.jpg" alt="Erro" class="error-image" style="display: none; margin-bottom: 25px;">
+        <button id="result-button" class="btn-yes" onclick="restartQuiz()">Jogar Novamente</button>
+      </div>
+
+      <!-- Card de Namoro -->
+      <div class="question" id="namoro" style="display: none;">
+        <img src="namorar.jpeg" alt="Namorar" class="intro-image">
+        <p><strong>Você quer namorar comigo?</strong></p>
+        <div class="buttons">
+          <button class="btn-yes" onclick="acceptDate()">Sim</button>
+          <button class="btn-no" onclick="declineDate()">Não</button>
+        </div>
+      </div>
+
+      <!-- Card Final -->
+      <div class="question" id="final" style="display: none;">
+        <p><strong>Agora não tem mais volta lov, vai ter que me aturar pra sempre! :)</strong></p>
+        <img src="sempre.jpeg" alt="Sempre" class="intro-image">
+      </div>
+    </div>
+
+    <script>
+      let currentQuestion = 1;
+      let score = 0;
+      let totalQuestions = 3;
+
+      function checkAnswer(questionNum, selectedAnswer, button) {
+        let correctAnswers = {1: 350, 2: 280, 3: 550};
+        let buttons = document.querySelectorAll(`#question${questionNum} .quiz-btn`);
+        
+        buttons.forEach(btn => {
+          let value = parseInt(btn.textContent);
+          if (value === correctAnswers[questionNum]) {
+            btn.classList.add('correct');
+          } else {
+            btn.classList.add('incorrect');
+          }
+          btn.disabled = true;
+        });
+        
+        if (selectedAnswer === correctAnswers[questionNum]) {
+          score++;
+        }
+
+        setTimeout(() => {
+          if (questionNum < totalQuestions) {
+            document.getElementById(`question${questionNum}`).style.display = "none";
+            document.getElementById(`question${questionNum + 1}`).style.display = "block";
+            currentQuestion++;
+          } else {
+            showResult();
+          }
+        }, 800);
+      }
+
+      function showResult() {
+        document.getElementById("question3").style.display = "none";
+        document.getElementById("result").style.display = "block";
+        
+        if (score === 3) {
+          document.getElementById("score").textContent = `Parabéns! Você acertou todas as 3 perguntas!`;
+          document.getElementById("extra-message").style.display = "block";
+          document.getElementById("error-image").style.display = "none";
+          document.getElementById("result-button").textContent = "Receba a sua recompensa";
+          document.getElementById("result-button").onclick = showReward;
+        } else {
+          document.getElementById("score").textContent = `Que pena, parece que você não sabe tanto assim de calorias né lov? mas tente de novo, talvez se você acertar as três receba algo`;
+          document.getElementById("error-image").style.display = "block";
+          document.getElementById("extra-message").style.display = "none";
+          document.getElementById("result-button").textContent = "Jogar Novamente";
+          document.getElementById("result-button").onclick = restartQuiz;
+        }
+      }
+
+      function showReward() {
+        document.getElementById("result").style.display = "none";
+        document.getElementById("namoro").style.display = "block";
+      }
+
+      function acceptDate() {
+        document.getElementById("namoro").style.display = "none";
+        document.getElementById("final").style.display = "block";
+      }
+
+      function declineDate() {
+        alert("Que pena... 😢 Mas tudo bem!");
+      }
+
+      function moveNoButton(btn) {
+        let card = document.getElementById("card");
+        let cardRect = card.getBoundingClientRect();
+        let buttonRect = btn.getBoundingClientRect();
+
+        let maxX = cardRect.width - buttonRect.width;
+        let maxY = cardRect.height - buttonRect.height;
+
+        let randomX = Math.random() * maxX;
+        let randomY = Math.random() * maxY;
+
+        btn.style.position = "absolute";
+        btn.style.left = randomX + "px";
+        btn.style.top = randomY + "px";
+      }
+
+      // Adicionar eventos ao botão "Não" do card de namoro
+      document.addEventListener('DOMContentLoaded', function() {
+        const noButton = document.querySelector('#namoro .btn-no');
+        
+        noButton.addEventListener('mouseover', function() {
+          moveNoButton(this);
+        });
+        
+        noButton.addEventListener('click', function(e) {
+          if (window.innerWidth <= 700) {
+            e.preventDefault();
+            moveNoButton(this);
+          }
+        });
+      });
+
+      function shuffleAnswers() {
+        let questions = [
+          {id: 1, answers: [350, 280, 420]},
+          {id: 2, answers: [220, 280, 340]},
+          {id: 3, answers: [480, 550, 620]}
+        ];
+        
+        questions.forEach(q => {
+          let shuffled = q.answers.sort(() => Math.random() - 0.5);
+          let buttons = document.querySelectorAll(`#question${q.id} .quiz-btn`);
+          buttons.forEach((btn, index) => {
+            btn.textContent = shuffled[index] + ' kcal';
+            btn.onclick = () => checkAnswer(q.id, shuffled[index], btn);
+          });
+        });
+      }
+
+      function startQuiz() {
+        shuffleAnswers();
+        document.getElementById("intro").style.display = "none";
+        document.getElementById("question1").style.display = "block";
+      }
+
+      function declineQuiz() {
+        document.getElementById("intro").style.display = "none";
+        document.getElementById("decline").style.display = "block";
+      }
+
+      function forceStartQuiz() {
+        shuffleAnswers();
+        document.getElementById("decline").style.display = "none";
+        document.getElementById("question1").style.display = "block";
+      }
+
+      function restartQuiz() {
+        currentQuestion = 1;
+        score = 0;
+        document.querySelectorAll('.quiz-btn').forEach(btn => {
+          btn.classList.remove('correct', 'incorrect');
+          btn.disabled = false;
+        });
+        document.getElementById("result").style.display = "none";
+        document.getElementById("question2").style.display = "none";
+        document.getElementById("question3").style.display = "none";
+        document.getElementById("intro").style.display = "block";
+      }
+    </script>
+  </body>
+</html>
